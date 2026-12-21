@@ -1,0 +1,15 @@
+node_modules/
+android/
+ios/
+dist/
+.expo/
+.env*
+*.apk
+*.jks
+*.keystore
+*.log
+*.db*
+*habitkit*.json
+.DS_Store
+.tanstack/
+*.idsig
