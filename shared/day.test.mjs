@@ -63,3 +63,31 @@ test("offline updates merge per date and preserve clears", () => {
   assert.deepEqual(merge(merge(a, other), b), { ...b, ...other });
   assert.deepEqual(merge(a, b), merge(b, a));
 });
+test("tapping either rating again clears only that day and switching replaces it", () => {
+  for (const value of [-1, 1]) {
+    const yesterday = shift(date, -1);
+    const original = mark({}, yesterday, 1);
+    const checked = mark(original, date, value);
+    const undone = mark(checked, date, value);
+    assert.equal(undone[date].value, 0);
+    assert.ok(undone[date].at > checked[date].at);
+    assert.deepEqual(merge(undone, checked), undone);
+    assert.deepEqual(undone[yesterday], original[yesterday]);
+    assert.equal(stats(undone, date, date).count, 0);
+    assert.equal(mark(undone, date, value)[date].value, value);
+    assert.equal(mark(checked, date, -value)[date].value, -value);
+  }
+});
+test("typed dates, inclusive ranges and calendar boundaries", async () => {
+  const { formatDateInput, monthCells, rangeError } = await import("./day.ts");
+  assert.equal(formatDateInput("20240229"), "2024-02-29");
+  assert.equal(formatDateInput("2024-02-2"), "2024-02-2");
+  assert.equal(rangeError("2024-02-29", "2024-02-29", date), "");
+  assert.ok(rangeError("2025-02-29", date, date));
+  assert.ok(rangeError(date, "2026-01-02", date));
+  assert.ok(rangeError(date, "2025-12-31", date));
+  assert.equal(monthCells("2024-02-01").flat().filter(Boolean).length, 29);
+  assert.equal(monthCells("2026-03-01")[0][6], "2026-03-01");
+  assert.equal(monthCells("2026-03-01")[5][1], "2026-03-31");
+  assert.equal(monthCells("2021-02-01").length, 4);
+});

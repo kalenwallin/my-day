@@ -1,6 +1,6 @@
 # MyDay
 
-A private daily check-in for Android and desktop. Tap **Positive** or **Negative** to color today's square green or red. Select a past square to correct or clear it. Missing days stay blank.
+A private daily check-in for Android and desktop. Tap **Positive** or **Negative** to color today's square green or red. Tap the selected button again to undo, or tap the other button to switch. Select a past square to correct or clear it. Missing days stay blank.
 
 ## Desktop and sync
 

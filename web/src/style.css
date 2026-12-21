@@ -43,23 +43,6 @@ h1 {
   margin-right: auto;
   gap: 14px;
 }
-i {
-  display: grid;
-  grid-template-columns: repeat(3, 8px);
-  gap: 3px;
-}
-i b {
-  background: var(--green);
-  height: 8px;
-  border-radius: 2px;
-}
-i b:nth-child(3),
-i b:nth-child(7) {
-  background: var(--red);
-}
-i b:nth-child(5) {
-  background: var(--purple);
-}
 button,
 input {
   font: inherit;

@@ -5,6 +5,7 @@ import {
   Pressable,
   ScrollView,
   TextInput,
+  Image,
   Alert,
   AppState,
   Switch,
@@ -13,7 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { Manrope_700Bold, useFonts } from "@expo-google-fonts/manrope";
+import { Manrope_500Medium, Manrope_700Bold, useFonts } from "@expo-google-fonts/manrope";
 import {
   Settings,
   Smile,
@@ -31,6 +32,7 @@ import Storage from "@react-native-async-storage/async-storage";
 import * as Secure from "expo-secure-store";
 import * as Picker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
+import RangeDialog from "./RangeDialog";
 import { remind } from "./reminders";
 import {
   forecast,
@@ -56,7 +58,9 @@ const green = "#44df88",
   white = "#f6f6fa";
 const s = S.create({
   screen: { flex: 1, backgroundColor: "#101012" },
-  body: { padding: 16, gap: 14, paddingBottom: 42 },
+  body: { padding: 16, gap: 14 },
+  dashboard: { paddingBottom: 6 },
+  settingsBody: { paddingBottom: 42 },
   row: { alignItems: "center", flexDirection: "row", gap: 9 },
   card: {
     backgroundColor: "#1b1b1f",
@@ -124,8 +128,127 @@ function Arrows({
     </View>
   );
 }
+function OutlookDialog({ f, close }: { f: ReturnType<typeof forecast>; close: () => void }) {
+  const streak = f.last === 1 ? "positive" : "negative";
+  return (
+    <Modal transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+      <View style={help.overlay}>
+        <Pressable accessible={false} style={S.absoluteFill} onPress={close} />
+        <View style={[s.card, help.dialog]} accessibilityViewIsModal>
+          <View style={s.row}>
+            <Sparkles color={purple} size={23} />
+            <View style={s.grow} accessibilityRole="header">
+              <T size={21}>How it works</T>
+            </View>
+            <Pressable
+              accessibilityLabel="Close"
+              accessibilityRole="button"
+              hitSlop={8}
+              style={help.close}
+              onPress={close}
+            >
+              <X size={19} color={dim} />
+            </Pressable>
+          </View>
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 17 }} bounces={false}>
+            {f.estimate !== null && (
+              <View style={help.summary}>
+                <View style={s.row}>
+                  <View style={s.grow}>
+                    <T color={dim} size={13}>
+                      Positive
+                    </T>
+                    <T size={23} color={green}>
+                      {pct(f.estimate)}
+                    </T>
+                  </View>
+                  <View style={{ alignItems: "flex-end" }}>
+                    <T color={dim} size={13}>
+                      Negative
+                    </T>
+                    <T size={23} color={red}>
+                      {pct(1 - f.estimate)}
+                    </T>
+                  </View>
+                </View>
+                <View style={help.bar}>
+                  <View
+                    style={{ height: 7, backgroundColor: green, width: `${f.estimate * 100}%` }}
+                  />
+                </View>
+              </View>
+            )}
+            <View style={{ gap: 5 }}>
+              <T size={16}>Your past year</T>
+              <Text style={help.copy}>
+                {f.rate === null
+                  ? "Record a day to see your first outlook. MyDay uses the last 365 days and skips unmarked dates."
+                  : `You marked ${pct(f.rate)} of your ${f.count} recorded ${f.count === 1 ? "day" : "days"} as positive in the last 365 days.`}
+              </Text>
+            </View>
+            <View style={{ gap: 5 }}>
+              <T size={16}>
+                {f.run
+                  ? `${f.run} ${streak} ${f.run === 1 ? "day" : "days"} in a row`
+                  : "Your streak"}
+              </T>
+              <Text style={help.copy}>
+                {f.matches
+                  ? `After streaks like this, the next day was positive ${f.wins} out of ${f.matches} times. A missed day resets the streak.`
+                  : f.run
+                    ? "No earlier streak of this length and type has a recorded next day. The outlook uses your yearly rate alone."
+                    : "Consecutive days with the same rating form a streak. An unmarked day breaks it."}
+              </Text>
+            </View>
+            <View style={{ gap: 5 }}>
+              <T size={16}>How the two combine</T>
+              <Text style={help.copy}>
+                Your yearly rate carries the weight of 48 days. Each recorded day after a matching
+                streak adds one more, so rare streaks have less effect.
+              </Text>
+            </View>
+          </ScrollView>
+          <Pressable
+            accessibilityRole="button"
+            onPress={close}
+            style={({ pressed }) => [
+              s.btn,
+              { backgroundColor: purple, opacity: pressed ? 0.8 : 1 },
+            ]}
+          >
+            <T color="#171524" size={16}>
+              Got it
+            </T>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+const help = S.create({
+  overlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#000000ac",
+    padding: 16,
+  },
+  dialog: { width: "100%", maxWidth: 420, maxHeight: "88%", padding: 20, gap: 18 },
+  close: {
+    backgroundColor: "#303036",
+    borderRadius: 18,
+    width: 34,
+    height: 34,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  summary: { backgroundColor: "#121215", borderRadius: 16, padding: 15, gap: 12 },
+  bar: { height: 7, backgroundColor: red, borderRadius: 7, overflow: "hidden" },
+  copy: { fontFamily: "Manrope_500Medium", color: "#bcbcc6", fontSize: 14, lineHeight: 21 },
+});
 export default function App() {
-  const [fonts] = useFonts({ Manrope_700Bold });
+  const [fonts] = useFonts({ Manrope_500Medium, Manrope_700Bold });
+  const [helpOpen, setHelpOpen] = useState(false);
   const [now, setNow] = useState(today),
     [picked, pick] = useState(""),
     [days, show] = useState<Days>({}),
@@ -263,9 +386,7 @@ export default function App() {
     value = days[day]?.value;
   const columns = grid(day < shift(now, -133) ? day : now, 20);
   const [custom, setCustom] = useState<string[] | null>(null);
-  const [editing, edit] = useState(false),
-    [from, setFrom] = useState(""),
-    [to, setTo] = useState("");
+  const [editing, edit] = useState(false);
   const [start, end] = custom || periodRange(now, period, offset),
     summary = stats(days, start, end),
     f = forecast(days, now);
@@ -278,24 +399,13 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={s.screen}>
         <StatusBar style="light" />
-        <ScrollView contentContainerStyle={s.body}>
+        <ScrollView contentContainerStyle={[s.body, s.dashboard]} overScrollMode="never">
           <View style={s.row}>
-            <View style={{ gap: 3 }}>
-              {[
-                [green, green, red],
-                [green, purple, green],
-                [red, green, green],
-              ].map((row, i) => (
-                <View key={i} style={{ flexDirection: "row", gap: 3 }}>
-                  {row.map((c, j) => (
-                    <View
-                      key={j}
-                      style={{ width: 7, height: 7, borderRadius: 2, backgroundColor: c }}
-                    />
-                  ))}
-                </View>
-              ))}
-            </View>
+            <Image
+              source={require("./sunrise.png")}
+              style={{ width: 36, height: 29 }}
+              accessible={false}
+            />
             <T size={28}>MyDay</T>
             <Gap />
             <View style={{ flexShrink: 1 }}>
@@ -361,12 +471,15 @@ export default function App() {
               ))}
             </View>
             <View style={s.row}>
-              {([1, -1] as const).map((v) => {
+              {([-1, 1] as const).map((v) => {
                 const c = v === 1 ? green : red,
                   Icon = value === v ? Check : v === 1 ? Smile : Frown;
                 return (
                   <Pressable
                     key={v}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: value === v }}
+                    accessibilityHint={value === v ? "Tap again to clear this check-in" : undefined}
                     onPress={() => record(v)}
                     style={[
                       s.btn,
@@ -403,18 +516,8 @@ export default function App() {
               <Pressable
                 accessibilityLabel="How it works"
                 hitSlop={8}
-                onPress={() =>
-                  Alert.alert(
-                    "How it works",
-                    "The last 365 days set the baseline (" +
-                      pct(f.rate) +
-                      "). After matching streaks, " +
-                      f.wins +
-                      " of " +
-                      f.matches +
-                      " follow-ups were positive. We add 48 observations at the baseline rate to avoid overreacting to rare streaks. Gaps reset the streak.",
-                  )
-                }
+                accessibilityRole="button"
+                onPress={() => setHelpOpen(true)}
               >
                 <CircleHelp size={20} color={purple} />
               </Pressable>
@@ -439,16 +542,9 @@ export default function App() {
               <ChartNoAxesColumn color={purple} size={21} />
               <T size={17}>Day breakdown</T>
               <Gap />
-              <Pressable
-                hitSlop={8}
-                onPress={() => {
-                  setFrom(start);
-                  setTo(end > now ? now : end);
-                  edit(!editing);
-                }}
-              >
+              <Pressable hitSlop={8} onPress={() => edit(true)}>
                 <T size={13} color={purple}>
-                  {editing ? "Cancel" : "Custom"}
+                  Custom
                 </T>
               </Pressable>
             </View>
@@ -465,6 +561,7 @@ export default function App() {
                   key={p}
                   onPress={() => {
                     move(0);
+                    setCustom(null);
                     setPeriod(p);
                   }}
                   style={[
@@ -483,49 +580,6 @@ export default function App() {
                 </Pressable>
               ))}
             </View>
-            {editing && (
-              <View style={{ gap: 8 }}>
-                <T color={dim} size={12}>
-                  Start and end dates (YYYY-MM-DD)
-                </T>
-                <View style={s.row}>
-                  <TextInput
-                    accessibilityLabel="Start"
-                    style={[s.field, s.grow]}
-                    value={from}
-                    onChangeText={setFrom}
-                    maxLength={10}
-                  />
-                  <TextInput
-                    accessibilityLabel="End"
-                    style={[s.field, s.grow]}
-                    value={to}
-                    onChangeText={setTo}
-                    maxLength={10}
-                  />
-                </View>
-                <Pressable
-                  style={s.btn}
-                  onPress={() => {
-                    if (
-                      ![from, to].every(
-                        (d) =>
-                          /^\d{4}-\d\d-\d\d$/.test(d) &&
-                          Number.isFinite(Date.parse(d)) &&
-                          shift(d, 0) === d,
-                      ) ||
-                      from > to ||
-                      to > now
-                    )
-                      return Alert.alert("Enter a valid range ending today or earlier.");
-                    setCustom([from, to]);
-                    edit(false);
-                  }}
-                >
-                  <T>Apply range</T>
-                </Pressable>
-              </View>
-            )}
             <Arrows
               back={!custom}
               forward={!custom && offset < 0}
@@ -568,9 +622,25 @@ export default function App() {
             </View>
           </View>
         </ScrollView>
+        {editing && (
+          <RangeDialog
+            start={start}
+            end={end > now ? now : end}
+            now={now}
+            close={() => edit(false)}
+            apply={(dates) => {
+              setCustom(dates);
+              edit(false);
+            }}
+          />
+        )}
+        {helpOpen && <OutlookDialog f={f} close={() => setHelpOpen(false)} />}
         <Modal visible={open} onRequestClose={() => settings(false)}>
           <SafeAreaView style={s.screen}>
-            <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              contentContainerStyle={[s.body, s.settingsBody]}
+              keyboardShouldPersistTaps="handled"
+            >
               <View style={s.row}>
                 <T size={24}>Settings</T>
                 <Gap />

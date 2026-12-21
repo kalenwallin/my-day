@@ -1,3 +1,4 @@
+import sunrise from "../../../shared/logo.svg?inline";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -101,11 +102,7 @@ function Dashboard() {
     <main>
       <header>
         <h1>
-          <i>
-            {Array.from({ length: 9 }, (_, i) => (
-              <b key={i} />
-            ))}
-          </i>
+          <img src={sunrise} width={38} height={30} alt="" />
           MyDay
         </h1>
         <span className="status">{status}</span>
@@ -214,7 +211,7 @@ function Dashboard() {
               </button>
             )}
           </div>
-          {([1, -1] as const).map((v) => (
+          {([-1, 1] as const).map((v) => (
             <button
               key={v}
               aria-pressed={value === v}

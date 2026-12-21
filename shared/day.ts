@@ -81,7 +81,10 @@ export function merge(a: Days, b: Days) {
   return next;
 }
 export function mark(days: Days, date: string, value: Mood): Days {
-  return { ...days, [date]: { value, at: Math.max(Date.now(), (days[date]?.at || 0) + 1) } };
+  const previous = days[date];
+  // Keep a timestamped clear so undo also wins against an older offline copy.
+  const next = previous?.value === value ? 0 : value;
+  return { ...days, [date]: { value: next, at: Math.max(Date.now(), (previous?.at || 0) + 1) } };
 }
 export function importKit(raw: string, days: Days, now = today()) {
   const { habits, completions } = JSON.parse(raw.replace(/^\uFEFF/, ""));
@@ -130,5 +133,34 @@ export function grid(end: string, weeks: number) {
   const last = shift(end, (7 - new Date(end).getUTCDay()) % 7);
   return Array.from({ length: weeks }, (_, i) =>
     Array.from({ length: 7 }, (_, j) => shift(last, (i - weeks) * 7 + 1 + j)),
+  );
+}
+
+export function formatDateInput(text: string) {
+  const digits = text.replace(/\D/g, "").slice(0, 8);
+  return [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6)].filter(Boolean).join("-");
+}
+export function validDate(day: string) {
+  return (
+    /^[1-9]\d{3}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(day)) &&
+    shift(day, 0) === day
+  );
+}
+export function rangeError(start: string, end: string, now: string) {
+  if (!validDate(start) || !validDate(end)) return "Enter both dates as YYYY-MM-DD.";
+  if (start > now || end > now) return "Choose dates no later than today.";
+  if (start > end) return "The end date must be on or after the start.";
+  return "";
+}
+export function monthCells(month: string) {
+  const [first, last] = periodRange(month, "Month", 0);
+  const [monday] = periodRange(first, "Week", 0);
+  const rows = Math.ceil(((Date.parse(last) - Date.parse(monday)) / 86400000 + 1) / 7);
+  return Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: 7 }, (_, c) => {
+      const day = shift(monday, r * 7 + c);
+      return day < first || day > last ? "" : day;
+    }),
   );
 }
