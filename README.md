@@ -39,7 +39,7 @@ In HabitKit choose **Backup & Restore → Export a copy**. Select the JSON file 
 
 ## Statistics
 
-Week (Monday through Sunday), month, quarter, year and custom ranges are inclusive. Percentages divide by recorded days. The outlook estimates today until you check in, then tomorrow.
+Week (Sunday through Saturday), month, quarter, year and custom ranges are inclusive. Percentages divide by recorded days. The outlook estimates today until you check in, then tomorrow.
 
 For each of the preceding 365 calendar days, count the length and sign of the streak immediately before it. Missing days break streaks. Let p be the overall positive fraction and let w of n recorded days following the same streak as the current one be positive. The estimate is (w + 48 × p) / (n + 48). The negative estimate is its complement. Rare streaks stay close to the annual rate. With no records, the outlook stays blank.
 

@@ -160,7 +160,7 @@ export default function RangeDialog({ start, end, now, close, apply }: Props) {
                 </View>
                 <View style={{ gap: 4 }}>
                   <View style={s.week}>
-                    {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+                    {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
                       <Text key={d} style={[s.text, s.dow]}>
                         {d}
                       </Text>

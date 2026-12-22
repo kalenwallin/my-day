@@ -173,10 +173,10 @@ function Dashboard() {
         </div>
         <div className="map">
           <div className="labels">
-            <span>Mon</span>
-            <span>Wed</span>
-            <span>Fri</span>
             <span>Sun</span>
+            <span>Tue</span>
+            <span>Thu</span>
+            <span>Sat</span>
           </div>
           {columns.map((col, i) => (
             <div className="week" key={col[0]}>

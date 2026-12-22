@@ -26,10 +26,14 @@ test("exact streak transitions and gaps", () => {
   assert.equal(forecast(rows, shift(date, 2)).estimate, 0.25);
 });
 test("calendar boundaries", () => {
-  assert.deepEqual(periodRange(date, "Week", 0), ["2025-12-29", "2026-01-04"]);
+  const week = (start) => Array.from({ length: 7 }, (_, i) => shift(start, i));
+  assert.deepEqual(periodRange(date, "Week", 0), ["2025-12-28", "2026-01-03"]);
+  assert.deepEqual(periodRange("2026-01-04", "Week", 0), ["2026-01-04", "2026-01-10"]);
   assert.deepEqual(periodRange(date, "Quarter", -1), ["2025-10-01", "2025-12-31"]);
   assert.deepEqual(periodRange("2024-03-31", "Month", -1), ["2024-02-01", "2024-02-29"]);
   assert.equal(grid(date, 20).flat().length, 140);
+  for (const end of ["2026-01-03", "2026-01-04"])
+    assert.deepEqual(grid(end, 2)[1], end === "2026-01-03" ? week("2025-12-28") : week(end));
 });
 test("offsets, zero counts, repeats, collisions and protected edits", () => {
   const entry = {
@@ -87,7 +91,7 @@ test("typed dates, inclusive ranges and calendar boundaries", async () => {
   assert.ok(rangeError(date, "2026-01-02", date));
   assert.ok(rangeError(date, "2025-12-31", date));
   assert.equal(monthCells("2024-02-01").flat().filter(Boolean).length, 29);
-  assert.equal(monthCells("2026-03-01")[0][6], "2026-03-01");
-  assert.equal(monthCells("2026-03-01")[5][1], "2026-03-31");
-  assert.equal(monthCells("2021-02-01").length, 4);
+  assert.equal(monthCells("2026-03-01")[0][0], "2026-03-01");
+  assert.equal(monthCells("2026-03-01")[4][2], "2026-03-31");
+  assert.equal(monthCells("2026-02-01").length, 4);
 });

@@ -18,7 +18,7 @@ export function pretty(
 export function periodRange(day: string, p: Period, n: number) {
   const d = new Date(day);
   if (p === "Week") {
-    const start = shift(day, 7 * n - ((d.getUTCDay() + 6) % 7));
+    const start = shift(day, 7 * n - d.getUTCDay());
     return [start, shift(start, 6)];
   }
   const months = { Month: 1, Quarter: 3, Year: 12 }[p];
@@ -130,7 +130,7 @@ export function importKit(raw: string, days: Days, now = today()) {
   };
 }
 export function grid(end: string, weeks: number) {
-  const last = shift(end, (7 - new Date(end).getUTCDay()) % 7);
+  const last = shift(end, 6 - new Date(end).getUTCDay());
   return Array.from({ length: weeks }, (_, i) =>
     Array.from({ length: 7 }, (_, j) => shift(last, (i - weeks) * 7 + 1 + j)),
   );
@@ -155,11 +155,11 @@ export function rangeError(start: string, end: string, now: string) {
 }
 export function monthCells(month: string) {
   const [first, last] = periodRange(month, "Month", 0);
-  const [monday] = periodRange(first, "Week", 0);
-  const rows = Math.ceil(((Date.parse(last) - Date.parse(monday)) / 86400000 + 1) / 7);
+  const [sunday] = periodRange(first, "Week", 0);
+  const rows = Math.ceil(((Date.parse(last) - Date.parse(sunday)) / 86400000 + 1) / 7);
   return Array.from({ length: rows }, (_, r) =>
     Array.from({ length: 7 }, (_, c) => {
-      const day = shift(monday, r * 7 + c);
+      const day = shift(sunday, r * 7 + c);
       return day < first || day > last ? "" : day;
     }),
   );
