@@ -1,6 +1,10 @@
+![MyDay cover art](.github/readme/cover.png)
+
 # MyDay
 
 A private daily check-in for Android and desktop. Tap **Positive** or **Negative** to color today's square green or red. Tap the selected button again to undo, or tap the other button to switch. Select a past square to correct or clear it. Missing days stay blank.
+
+![MyDay screenshots](.github/readme/screenshots.png)
 
 ## Desktop and sync
 
