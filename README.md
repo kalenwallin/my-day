@@ -37,6 +37,10 @@ npx expo run:android
 
 Requires an Android SDK, JDK 17 and an ARM64 device or emulator. Use your own signing key for distribution. Allow notifications at first launch for the daily 7 PM local reminder. Android power management can delay delivery. Toggle the reminder in Settings.
 
+## Google backup
+
+Android backs up days and the reminder setting to the phone's Google account about once a day, through `mobile/plugins/DailyBackup.kt`. This needs backup turned on in Android settings. The pairing code is not included, so pair again after a restore. To back up now, run `adb shell bmgr backupnow com.kalenwallin.myday`. Android restores the backup when the app is installed again with the same signing key. Run `npx expo prebuild --platform android --no-install` from `mobile` after changing the plugin.
+
 ## Import
 
 In HabitKit choose **Backup & Restore → Export a copy**. Select the JSON file with **Import HabitKit** on desktop or in Android settings. Review the count and confirm. The importer maps Positive Day and Negative Day by habit ID and uses the recorded timezone offset. It ignores zero counts, deduplicates dates, skips conflicts, and preserves existing MyDay edits. Only the date and check-in are retained.

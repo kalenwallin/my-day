@@ -9,7 +9,7 @@
     "icon": "./icon.png",
     "android": {
       "package": "com.kalenwallin.myday",
-      "allowBackup": false,
+      "allowBackup": true,
       "adaptiveIcon": { "foregroundImage": "./launcher-foreground.png", "backgroundColor": "#101012" },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -21,7 +21,8 @@
     "plugins": [
       ["expo-splash-screen", { "backgroundColor": "#101012", "image": "./icon.png", "imageWidth": 112 }],
       "expo-notifications",
-      "expo-secure-store",
+      ["expo-secure-store", { "configureAndroidBackup": false }],
+      "./plugins/withBackup",
       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a"] } }]
     ]
   }
