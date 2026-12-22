@@ -103,15 +103,6 @@ h2 svg {
 h2 small {
   letter-spacing: 0;
 }
-input {
-  width: 27px;
-  padding: 3px;
-  background: transparent;
-  border: none;
-}
-input::-webkit-datetime-edit {
-  display: none;
-}
 .map {
   display: flex;
   gap: 4px;
@@ -354,10 +345,91 @@ pre {
 .dates {
   margin: 12px 0;
 }
-.dates input {
-  width: 45%;
-  font-size: 13px;
+.dates .picker {
+  flex: 1;
 }
-.dates input::-webkit-datetime-edit {
-  display: block;
+.dates .trigger {
+  width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dates .picker:first-child .calendar {
+  left: 0;
+}
+.picker {
+  position: relative;
+}
+.trigger {
+  padding: 11px;
+}
+.trigger[aria-expanded="true"] {
+  background: #353344;
+  color: #d4d0ff;
+}
+.calendar {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 4;
+  width: min(304px, calc(94vw - 42px));
+  padding: 14px;
+  background: #1b1b1f;
+  border: 1px solid #38383f;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px #000a;
+}
+.month {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.month strong {
+  flex: 1;
+  text-align: center;
+}
+.month button {
+  padding: 7px;
+  background: none;
+  border: none;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.days span {
+  text-align: center;
+  color: #aaa9b4;
+  font-size: 12px;
+  font-weight: 650;
+  padding-bottom: 5px;
+}
+.days button {
+  height: 36px;
+  padding: 0;
+  background: none;
+  border-color: transparent;
+  border-radius: 11px;
+}
+.days button:hover:not(:disabled) {
+  background: #353344;
+  filter: none;
+}
+.days [aria-current="date"] {
+  border-color: var(--purple);
+}
+.days button[aria-pressed="true"],
+.days button[aria-pressed="true"]:hover {
+  background: var(--purple);
+  color: #171524;
+}
+.picker button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.calendar .custom {
+  margin: 10px 4px 0 auto;
 }

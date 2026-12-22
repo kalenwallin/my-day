@@ -1,4 +1,5 @@
 import sunrise from "../../../shared/logo.svg?inline";
+import DatePicker from "../DatePicker";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -160,14 +161,11 @@ function Dashboard() {
           </h2>
           <div className="nav">
             {picked && <button onClick={() => pick("")}>Today</button>}
-            <input
-              aria-label="Choose day"
-              type="date"
+            <DatePicker
+              label="Choose day"
               value={selected}
-              max={now}
-              onChange={(e) => {
-                if (e.target.value <= now) pick(e.target.value);
-              }}
+              now={now}
+              onChange={(d) => pick(d === now ? "" : d)}
             />
           </div>
         </div>
@@ -306,27 +304,22 @@ function Dashboard() {
           </div>
           {custom ? (
             <div className="row dates">
-              <input
-                type="date"
-                aria-label="Start"
-                max={end}
+              <DatePicker
+                label="Start"
+                showDate
                 value={start}
-                onChange={(e) => {
-                  const d = e.target.value;
-                  if (d && d <= end) setCustom([d, end]);
-                }}
-              />{" "}
-              –{" "}
-              <input
-                type="date"
-                aria-label="End"
-                min={start}
-                max={now}
+                now={now}
+                max={end}
+                onChange={(d) => setCustom([d, end])}
+              />
+              –
+              <DatePicker
+                label="End"
+                showDate
                 value={end}
-                onChange={(e) => {
-                  const d = e.target.value;
-                  if (d >= start && d <= now) setCustom([start, d]);
-                }}
+                now={now}
+                min={start}
+                onChange={(d) => setCustom([start, d])}
               />
             </div>
           ) : (
